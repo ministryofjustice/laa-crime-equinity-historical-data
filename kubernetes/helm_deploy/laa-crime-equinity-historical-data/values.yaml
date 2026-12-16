@@ -40,7 +40,8 @@ securityContext:
     type: RuntimeDefault
   runAsNonRoot: true
   readOnlyRootFilesystem: true
-  runAsUser: 10001
+  runAsUser: 1001
+  runAsGroup: 1001
 
 service:
   type: ClusterIP

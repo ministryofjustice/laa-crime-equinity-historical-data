@@ -47,6 +47,21 @@ docker-compose up
 
 laa-crime-equinity-historical-data application will be running on http://localhost:8089
 
+The application image uses the LAA-managed Java 17 Corretto Alpine base image and runs
+as UID/GID 1001. Its moving `17-corretto-alpine` tag receives base-image security
+updates on rebuild; pin a digest and maintain an update process if reproducible base
+images are required. The base image supplies `JAVA_TOOL_OPTIONS`; overriding this
+variable replaces those defaults.
+
+UAT, production and archive currently use a writable root filesystem. A read-only
+root filesystem requires a writable `/tmp` mount for the embedded web server; validate
+the application and its integrations before changing that setting.
+
+The base image removes several certificate authorities from the Java trust store,
+including AAA Certificate Services. Verify SQL Server and outbound HTTPS integrations
+after updating the image. The current SQL Server configuration uses
+`trustServerCertificate=true` and therefore does not validate its server certificate.
+
 [Crime Apps repository template guide](https://dsdmoj.atlassian.net/wiki/x/IADGAwE)
 
 ### Filling docker-compose.override.yml
@@ -228,7 +243,7 @@ The current repository used this template to [create a repository] with the defa
 - Github Action example
 - A .gitignore file
 - A CODEOWNERS file
-- A dependabot.yml file
+  - A dependabot.yml file
 - The MoJ Compliant Badge (Public repositories only)
 
 
