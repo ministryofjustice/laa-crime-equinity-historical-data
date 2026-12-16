@@ -46,7 +46,13 @@ public class EquinityExceptionResponseHandler {
     /**
      * 404 Not Found
      */
-    @ExceptionHandler({NoResourceFoundException.class, ResourceNotFoundException.class})
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(NOT_FOUND)
+    public ResponseEntity<String> handleNoResourceFoundException(NoResourceFoundException exception) {
+        return ResponseEntity.status(NOT_FOUND).body("No static resource " + exception.getResourcePath() + ".");
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseStatus(NOT_FOUND)
     public ResponseEntity<String> handleNotFoundException(Exception exception) {
         return ResponseEntity.status(NOT_FOUND).body(exception.getMessage());

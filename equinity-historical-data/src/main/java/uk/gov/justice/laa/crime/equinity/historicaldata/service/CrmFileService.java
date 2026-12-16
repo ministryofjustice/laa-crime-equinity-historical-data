@@ -1,7 +1,7 @@
 package uk.gov.justice.laa.crime.equinity.historicaldata.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -169,7 +169,7 @@ public class CrmFileService {
                     crmFileJsonObject.toString(),
                     getCrmFormTypeMapClass(crmFormDetailsCriteriaDTO.type())
             );
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new JSONException(e);
         }
 

@@ -34,6 +34,31 @@ Make sure all tests are passed by running following ‘gradle’ Command
 ./gradlew clean test
 ```
 
+### Spring Boot 4 checkpoint
+
+The local Spring Boot 4 security-remediation candidate ran 335 tests on Java 17:
+331 passed and four failed with `org.json.JSONException: Invalid numeric character
+reference: &#x19;`. These failures were present in the candidate before the JAXB
+4.0.10 upgrade and remained unchanged afterwards:
+
+- `Crm14ControllerTest.getApplication_Crm14Test_WhenGivenExistingUsnThenReturnValidResponse` for USN 5001669
+- `Crm14ControllerTest.getApplication_Crm14Test_NewAttachments`
+- `Crm14ControllerTest.getApplication_Crm14Test_HowBills`
+- `CrmFileServiceTest.getConvertCrmFormChargesBroughtTest_ShouldJSONArrayObject`
+
+The upgraded XML parser rejects this historical character reference. Affected
+historical records may therefore fail to load. No workaround is included in this
+checkpoint; resolve and test the historical-data handling without weakening XML
+validation before release. The failing test job also blocks the downstream CI
+security scan jobs.
+
+The local authenticated Snyk application and container scans reported no high or
+critical findings. An isolated container smoke test covered startup, health,
+metrics and authentication with database health disabled. Outstanding validation
+includes a green full test suite, CI gates, SQL Server connectivity and queries,
+representative historical records and API responses, and Sentry and other external
+integrations in an authorised environment.
+
 You will need to build the artifacts for the source code, using `gradle`.
 
 ```sh

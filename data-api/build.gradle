@@ -5,8 +5,8 @@ plugins {
 apply plugin: "maven-publish"
 
 def versions = [
-        springdoc                   : '2.10.2',
-        jacksonNullable             : '0.2.6',
+        springdoc                   : '3.3.0',
+        jacksonNullable             : '0.2.13',
         googleFirebugs              : '3.0.2'
 ]
 
@@ -22,11 +22,8 @@ dependencies {
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:$versions.springdoc"
 
     implementation "com.google.code.findbugs:jsr305:$versions.googleFirebugs"
-    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
     implementation "org.openapitools:jackson-databind-nullable:$versions.jacksonNullable"
     implementation "org.springframework.boot:spring-boot-starter-validation"
-    implementation "com.fasterxml.jackson.core:jackson-databind"
 }
 
 publishing {

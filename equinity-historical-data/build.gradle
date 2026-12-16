@@ -4,13 +4,13 @@ plugins {
 	id "io.sentry.jvm.gradle" version "4.10.0"
 }
 def versions = [
-		springdoc 					: '2.10.2',
-		json 						: '20240303',
+		springdoc 					: '3.3.0',
+		json 						: '20260814',
 		mapStruct 					: '1.6.0.RC1',
-		openCSV 					: '5.9',
+		openCSV 					: '5.12.0',
 		apacheCommons 				: '4.5.0-M2',
-		sentry 						: '7.13.0',
-		jsonSmart				    : '2.5.2'
+		sentry 						: '8.68.0',
+		jsonSmart				    : '2.6.1'
 ]
 
 
@@ -20,6 +20,9 @@ configurations {
 	}
 
     configureEach {
+		// Sentry Gradle plugin 4.10.0 also auto-installs Boot 3/Spring 6 integrations for Boot 4.
+		exclude group: 'io.sentry', module: 'sentry-spring-boot-jakarta'
+		exclude group: 'io.sentry', module: 'sentry-spring-jakarta'
 		resolutionStrategy {
 			// List below contains dependencies included as part of a bundled package
 			// with known vulnerabilities, and the version to use as a fix
@@ -76,7 +79,9 @@ dependencies {
 	// Sentry
 	implementation platform("io.sentry:sentry-bom:$versions.sentry")
 	implementation "io.sentry:sentry-logback:$versions.sentry"
-	implementation "io.sentry:sentry-spring-boot-starter-jakarta:$versions.sentry"
+	implementation "io.sentry:sentry-jdbc:$versions.sentry"
+	implementation "io.sentry:sentry-log4j2:$versions.sentry"
+	implementation "io.sentry:sentry-spring-boot-4-starter:$versions.sentry"
 
 	// Metrics
 	implementation "io.micrometer:micrometer-tracing-bridge-brave"
@@ -103,6 +108,7 @@ dependencies {
 
 	testImplementation "org.xmlunit:xmlunit-core"
 	testImplementation "org.springframework.boot:spring-boot-starter-test"
+	testImplementation "org.springframework.boot:spring-boot-starter-webmvc-test"
 	testImplementation "net.minidev:json-smart:$versions.jsonSmart"
 
 	testImplementation "io.projectreactor:reactor-test"
