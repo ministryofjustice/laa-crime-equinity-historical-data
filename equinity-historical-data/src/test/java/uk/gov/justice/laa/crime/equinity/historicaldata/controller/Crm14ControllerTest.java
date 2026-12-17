@@ -5,7 +5,6 @@ import org.assertj.core.api.SoftAssertions;
 import org.assertj.core.api.junit.jupiter.InjectSoftAssertions;
 import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.json.JSONObject;
-import org.json.XML;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -27,6 +26,7 @@ import uk.gov.justice.laa.crime.equinity.historicaldata.repository.CrmFormCRM14A
 import uk.gov.justice.laa.crime.equinity.historicaldata.repository.CrmFormDetailsRepository;
 import uk.gov.justice.laa.crime.equinity.historicaldata.service.Crm14AttachmentService;
 import uk.gov.justice.laa.crime.equinity.historicaldata.util.AppUtil;
+import uk.gov.justice.laa.crime.equinity.historicaldata.util.HistoricalXmlFixture;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -206,7 +206,7 @@ class Crm14ControllerTest {
     private static CrmFormDetailsModel buildCrmFormDetailsModel(Long testUsn, String testFile) throws FileNotFoundException {
         FileInputStream fis = new FileInputStream(testFile);
         JSONObject mockedCrmFileJson = new JSONObject(IOUtils.toString(fis, StandardCharsets.UTF_8));
-        byte[] fileDataByte = XML.toString(mockedCrmFileJson).getBytes(StandardCharsets.UTF_8);
+        byte[] fileDataByte = HistoricalXmlFixture.toBytes(testFile, mockedCrmFileJson);
         CrmFormDetailsModel crmFormDetail = new CrmFormDetailsModel();
         crmFormDetail.setUSN(testUsn);
         crmFormDetail.setTypeId(CRM_TYPE_14);
