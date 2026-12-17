@@ -51,15 +51,24 @@ read-only copy of `eq_uat`, which contains test data. Both parser versions passe
 The 55 shared failures remain unexplained, and full response-content equivalence
 has not been established.
 
-On Java 17, all 347 automated tests passed, with zero failures and zero skipped.
+On Java 17, all 374 automated tests passed, with zero failures and zero skipped.
 The clean build and JaCoCo coverage verification passed. Coverage was 95.58%
 instruction, 94.72% line and 87.18% branch.
+
+The automated tests include 27 synthetic JSON response contract scenarios.
+Using application-configured MVC converters, the Jackson 2.15.4 baseline
+(`cd2a75c`) and Jackson 3.3.1 candidate produced matching JSON for the selected
+CRM4, CRM5, CRM7, CRM14 and search responses. Spring Security 7 adds
+`charset="UTF-8"` to the Basic authentication challenge; the tests explicitly
+verify that change while retaining the original baseline expectations.
 
 Local application startup against `eq_uat` succeeded using a dedicated restricted
 database account and TLS certificate validation. All nine local smoke tests passed:
 health, metrics, Prometheus, missing and invalid authentication, and CRM4, CRM5,
-CRM7 and CRM14 retrieval. CI gates and external integrations, including Sentry,
-still require validation in an authorised environment.
+CRM7 and CRM14 retrieval. The existing frontend was also tested against the
+upgraded backend using `eq_uat` test data; CRM4, CRM5, CRM7 and CRM14 forms were
+retrieved and displayed successfully. CI gates and external integrations,
+including Sentry, still require validation in an authorised environment.
 
 The local checkpoints are `576ba87` (Spring Boot 4 security remediation) and
 `6b9e101` (historical XML test fixture corrections).
