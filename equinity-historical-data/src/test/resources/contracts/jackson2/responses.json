@@ -1,0 +1,439 @@
+{
+  "crm14-denied-profile": {
+    "challenge": null,
+    "json": false,
+    "body": "Unauthorized. User profile does not have privileges to access requested report type [6]",
+    "contentType": "application/json",
+    "status": 401
+  },
+  "crm14-invalid-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm14-missing-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm14-populated": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": [
+          {
+            "name": "Synthetic first",
+            "isProcessed": false,
+            "key": "synthetic-first"
+          },
+          {
+            "name": "",
+            "isProcessed": true,
+            "key": "synthetic-second"
+          }
+        ]
+      },
+      "formDetails": {
+        "income": {
+          "noMoneySleepingAtFriend": false,
+          "homeless": true
+        },
+        "officeUseOnly": {
+          "messageHistory": [
+            {
+              "date": "2020-02-29",
+              "senderUniqueName": "synthetic-sender",
+              "message": "Synthetic message"
+            }
+          ],
+          "fundingDecisionUpdatesCount": 0
+        },
+        "privacyAgree": false,
+        "evidencePart2": {
+          "processedAttachments": [
+            {
+              "fileSizeBytes": 12.5,
+              "providerFirmId": 0,
+              "fileName": "synthetic.txt",
+              "key": "synthetic-key"
+            }
+          ],
+          "pseMessages": [
+            {
+              "pseUsn": 123456,
+              "dtSubmitted": "2020-02-29T12:34:56.000+00:00",
+              "message": "Synthetic PSE message"
+            }
+          ],
+          "newAttachments": []
+        },
+        "hasCrm15": true,
+        "submit": "",
+        "declarations": {
+          "isPartnerConfirmed": true,
+          "isApplicantConfirmed": false
+        }
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "crm14-sparse": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": []
+      },
+      "formDetails": {
+        "income": {},
+        "privacyAgree": false,
+        "evidencePart2": {
+          "processedAttachments": [],
+          "pseMessages": [],
+          "newAttachments": []
+        },
+        "hasCrm15": true,
+        "submit": ""
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "crm4-denied-profile": {
+    "challenge": null,
+    "json": false,
+    "body": "Unauthorized. User profile does not have privileges to access requested report type [1]",
+    "contentType": "application/json",
+    "status": 401
+  },
+  "crm4-invalid-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm4-missing-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm4-populated": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": [
+          {
+            "name": "Synthetic first",
+            "isProcessed": false,
+            "key": "synthetic-first"
+          },
+          {
+            "name": "",
+            "isProcessed": true,
+            "key": "synthetic-second"
+          }
+        ]
+      },
+      "formDetails": {
+        "AdditionalInfo": "",
+        "CaseDetails": {
+          "Firm": {
+            "urn": "SYNTHETIC"
+          }
+        },
+        "FurtherInformation": [
+          {
+            "dateReceived": "2020-02-29T00:00:00.000+00:00",
+            "name": "Synthetic attachment",
+            "description": ""
+          }
+        ],
+        "StandardProperties": {
+          "usn": 123456,
+          "dateReceived": "2020-02-29T12:34:56.000+00:00",
+          "language": ""
+        },
+        "greaterValue": false
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "crm4-sparse": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": []
+      },
+      "formDetails": {
+        "AdditionalInfo": "",
+        "FurtherInformation": [],
+        "StandardProperties": {
+          "usn": 123456,
+          "dateReceived": "2020-02-29T12:34:56.000+00:00",
+          "language": ""
+        },
+        "greaterValue": false
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "crm5-denied-profile": {
+    "challenge": null,
+    "json": false,
+    "body": "Unauthorized. User profile does not have privileges to access requested report type [4]",
+    "contentType": "application/json",
+    "status": 401
+  },
+  "crm5-invalid-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm5-missing-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm5-populated": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": [
+          {
+            "name": "Synthetic first",
+            "isProcessed": false,
+            "key": "synthetic-first"
+          },
+          {
+            "name": "",
+            "isProcessed": true,
+            "key": "synthetic-second"
+          }
+        ]
+      },
+      "formDetails": {
+        "usn": 123456,
+        "CapitalDetails": {
+          "clientSavings": 12.5,
+          "partnerSavings": 0
+        },
+        "FurtherInformation": [
+          {
+            "dateReceived": "2020-02-29T00:00:00.000+00:00",
+            "name": "Synthetic attachment",
+            "description": ""
+          }
+        ],
+        "StandardProperties": {
+          "usn": 123456,
+          "dateReceived": "2020-02-29T12:34:56.000+00:00",
+          "language": ""
+        },
+        "urgent": "",
+        "IncomeDetails": {
+          "hasIncomeSupport": false
+        }
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "crm5-sparse": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": []
+      },
+      "formDetails": {
+        "usn": 123456,
+        "FurtherInformation": [],
+        "StandardProperties": {
+          "usn": 123456,
+          "dateReceived": "2020-02-29T12:34:56.000+00:00",
+          "language": ""
+        },
+        "urgent": ""
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "crm7-denied-profile": {
+    "challenge": null,
+    "json": false,
+    "body": "Unauthorized. User profile does not have privileges to access requested report type [5]",
+    "contentType": "application/json",
+    "status": 401
+  },
+  "crm7-invalid-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm7-missing-auth": {
+    "challenge": "Basic realm=\"Realm\"",
+    "json": false,
+    "body": "",
+    "contentType": null,
+    "status": 401
+  },
+  "crm7-populated": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": [
+          {
+            "name": "Synthetic first",
+            "isProcessed": false,
+            "key": "synthetic-first"
+          },
+          {
+            "name": "",
+            "isProcessed": true,
+            "key": "synthetic-second"
+          }
+        ]
+      },
+      "formDetails": {
+        "summary": {
+          "clientDateOfBirth": "2000-02-29",
+          "maatNumber": 0,
+          "clientFirstName": "Synthetic \"name\"\n\u0019",
+          "clientSurname": ""
+        },
+        "usn": 123456,
+        "FurtherInformation": [
+          {
+            "dateReceived": "2020-02-29T00:00:00.000+00:00",
+            "name": "Synthetic attachment",
+            "description": ""
+          }
+        ],
+        "coversheet": false,
+        "caseDetails": {
+          "wastedCosts": 12.5
+        },
+        "StandardProperties": {
+          "usn": 123456,
+          "dateReceived": "2020-02-29T12:34:56.000+00:00",
+          "language": ""
+        }
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "crm7-sparse": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "evidenceFiles": {
+        "files": []
+      },
+      "formDetails": {
+        "usn": 123456,
+        "FurtherInformation": [],
+        "coversheet": false,
+        "StandardProperties": {
+          "usn": 123456,
+          "dateReceived": "2020-02-29T12:34:56.000+00:00",
+          "language": ""
+        }
+      }
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "invalid-path": {
+    "challenge": null,
+    "json": false,
+    "body": "Method parameter 'usn': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: \"not-a-number\"",
+    "contentType": "application/json",
+    "status": 400
+  },
+  "missing-record": {
+    "challenge": null,
+    "json": false,
+    "body": "Synthetic record not found",
+    "contentType": "application/json",
+    "status": 404
+  },
+  "parser-error": {
+    "challenge": null,
+    "json": false,
+    "body": "There was a problem reading CRM image file. class org.json.JSONException :: Synthetic parser failure ",
+    "contentType": "application/json",
+    "status": 500
+  },
+  "report-csv": {
+    "challenge": null,
+    "json": false,
+    "body": "column,value\nsynthetic,12.5\n",
+    "contentType": "text/plain;charset=UTF-8",
+    "status": 200
+  },
+  "search-empty": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "paging": {
+        "number": 0,
+        "total": 0,
+        "size": 10,
+        "itemsTotal": 0,
+        "itemsPage": 0,
+        "sort": ""
+      },
+      "results": []
+    },
+    "contentType": "application/json",
+    "status": 200
+  },
+  "search-populated": {
+    "challenge": null,
+    "json": true,
+    "body": {
+      "paging": {
+        "number": 0,
+        "total": 1,
+        "size": 10,
+        "itemsTotal": 1,
+        "itemsPage": 1,
+        "sort": ""
+      },
+      "results": [
+        {
+          "usn": 123456,
+          "clientName": "Synthetic client",
+          "type": "CRM4",
+          "originatedDate": "2020-02-29",
+          "providerName": ""
+        }
+      ]
+    },
+    "contentType": "application/json",
+    "status": 200
+  }
+}
