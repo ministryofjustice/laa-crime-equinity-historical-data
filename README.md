@@ -36,28 +36,33 @@ Make sure all tests are passed by running following ‘gradle’ Command
 
 ### Spring Boot 4 checkpoint
 
-The local Spring Boot 4 security-remediation candidate ran 335 tests on Java 17:
-331 passed and four failed with `org.json.JSONException: Invalid numeric character
-reference: &#x19;`. These failures were present in the candidate before the JAXB
-4.0.10 upgrade and remained unchanged afterwards:
+DSTEW-2949 upgrades the application to Spring Boot 4 and includes dependency
+and security remediation. Earlier authenticated Snyk application and container
+scans reported zero high or critical findings.
 
-- `Crm14ControllerTest.getApplication_Crm14Test_WhenGivenExistingUsnThenReturnValidResponse` for USN 5001669
-- `Crm14ControllerTest.getApplication_Crm14Test_NewAttachments`
-- `Crm14ControllerTest.getApplication_Crm14Test_HowBills`
-- `CrmFileServiceTest.getConvertCrmFormChargesBroughtTest_ShouldJSONArrayObject`
+The original four test failures arose because synthetic fixture serialisation
+converted a raw U+0019 character into an invalid XML numeric character reference.
+Test-only fixture corrections preserve the original character without weakening
+the patched parser or existing business, field-value and HTTP assertions.
 
-The upgraded XML parser rejects this historical character reference. Affected
-historical records may therefore fail to load. No workaround is included in this
-checkpoint; resolve and test the historical-data handling without weakening XML
-validation before release. The failing test job also blocks the downstream CI
-security scan jobs.
+The historical XML investigation compared 217 records from `eq_uat_verify`, a
+read-only copy of `eq_uat`, which contains test data. Both parser versions passed
+162 records and failed 55; there were zero old-pass/new-fail parsing results.
+The 55 shared failures remain unexplained, and full response-content equivalence
+has not been established.
 
-The local authenticated Snyk application and container scans reported no high or
-critical findings. An isolated container smoke test covered startup, health,
-metrics and authentication with database health disabled. Outstanding validation
-includes a green full test suite, CI gates, SQL Server connectivity and queries,
-representative historical records and API responses, and Sentry and other external
-integrations in an authorised environment.
+On Java 17, all 347 automated tests passed, with zero failures and zero skipped.
+The clean build and JaCoCo coverage verification passed. Coverage was 95.58%
+instruction, 94.72% line and 87.18% branch.
+
+Local application startup against `eq_uat` succeeded using a dedicated restricted
+database account and TLS certificate validation. All nine local smoke tests passed:
+health, metrics, Prometheus, missing and invalid authentication, and CRM4, CRM5,
+CRM7 and CRM14 retrieval. CI gates and external integrations, including Sentry,
+still require validation in an authorised environment.
+
+The local checkpoints are `576ba87` (Spring Boot 4 security remediation) and
+`6b9e101` (historical XML test fixture corrections).
 
 You will need to build the artifacts for the source code, using `gradle`.
 
