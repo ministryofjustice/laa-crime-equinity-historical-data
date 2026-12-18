@@ -34,6 +34,45 @@ Make sure all tests are passed by running following ‘gradle’ Command
 ./gradlew clean test
 ```
 
+### Spring Boot 4 checkpoint
+
+DSTEW-2949 upgrades the application to Spring Boot 4 and includes dependency
+and security remediation. Earlier authenticated Snyk application and container
+scans reported zero high or critical findings.
+
+The original four test failures arose because synthetic fixture serialisation
+converted a raw U+0019 character into an invalid XML numeric character reference.
+Test-only fixture corrections preserve the original character without weakening
+the patched parser or existing business, field-value and HTTP assertions.
+
+The historical XML investigation compared 217 records from `eq_uat_verify`, a
+read-only copy of `eq_uat`, which contains test data. Both parser versions passed
+162 records and failed 55; there were zero old-pass/new-fail parsing results.
+The 55 shared failures remain unexplained, and full response-content equivalence
+has not been established.
+
+On Java 17, all 374 automated tests passed, with zero failures and zero skipped.
+The clean build and JaCoCo coverage verification passed. Coverage was 95.58%
+instruction, 94.72% line and 87.18% branch.
+
+The automated tests include 27 synthetic JSON response contract scenarios.
+Using application-configured MVC converters, the Jackson 2.15.4 baseline
+(`cd2a75c`) and Jackson 3.3.1 candidate produced matching JSON for the selected
+CRM4, CRM5, CRM7, CRM14 and search responses. Spring Security 7 adds
+`charset="UTF-8"` to the Basic authentication challenge; the tests explicitly
+verify that change while retaining the original baseline expectations.
+
+Local application startup against `eq_uat` succeeded using a dedicated restricted
+database account and TLS certificate validation. All nine local smoke tests passed:
+health, metrics, Prometheus, missing and invalid authentication, and CRM4, CRM5,
+CRM7 and CRM14 retrieval. The existing frontend was also tested against the
+upgraded backend using `eq_uat` test data; CRM4, CRM5, CRM7 and CRM14 forms were
+retrieved and displayed successfully. CI gates and external integrations,
+including Sentry, still require validation in an authorised environment.
+
+The local checkpoints are `576ba87` (Spring Boot 4 security remediation) and
+`6b9e101` (historical XML test fixture corrections).
+
 You will need to build the artifacts for the source code, using `gradle`.
 
 ```sh
@@ -46,6 +85,21 @@ docker-compose up
 ```
 
 laa-crime-equinity-historical-data application will be running on http://localhost:8089
+
+The application image uses the LAA-managed Java 17 Corretto Alpine base image and runs
+as UID/GID 1001. Its moving `17-corretto-alpine` tag receives base-image security
+updates on rebuild; pin a digest and maintain an update process if reproducible base
+images are required. The base image supplies `JAVA_TOOL_OPTIONS`; overriding this
+variable replaces those defaults.
+
+UAT, production and archive currently use a writable root filesystem. A read-only
+root filesystem requires a writable `/tmp` mount for the embedded web server; validate
+the application and its integrations before changing that setting.
+
+The base image removes several certificate authorities from the Java trust store,
+including AAA Certificate Services. Verify SQL Server and outbound HTTPS integrations
+after updating the image. The current SQL Server configuration uses
+`trustServerCertificate=true` and therefore does not validate its server certificate.
 
 [Crime Apps repository template guide](https://dsdmoj.atlassian.net/wiki/x/IADGAwE)
 
@@ -228,7 +282,7 @@ The current repository used this template to [create a repository] with the defa
 - Github Action example
 - A .gitignore file
 - A CODEOWNERS file
-- A dependabot.yml file
+  - A dependabot.yml file
 - The MoJ Compliant Badge (Public repositories only)
 
 

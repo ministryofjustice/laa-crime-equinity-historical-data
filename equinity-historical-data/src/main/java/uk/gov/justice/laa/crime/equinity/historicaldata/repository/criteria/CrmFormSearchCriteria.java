@@ -86,7 +86,7 @@ public class CrmFormSearchCriteria {
     private Specification<CrmFormDataModelInterface> byDateSubmittedTo(@Nullable String dateSubmittedTo) {
         LocalDate localDateSubmittedTo = DateUtil.convertStringToLocalDate(dateSubmittedTo);
         if (localDateSubmittedTo == null) {
-            return null;
+            return Specification.unrestricted();
         }
 
         return (root, query, criteriaBuilder)
@@ -99,7 +99,7 @@ public class CrmFormSearchCriteria {
     }
 
     private Specification<CrmFormDataModelInterface> byProfileAcceptedTypes(@Nullable String types) {
-        if (types == null || types.isBlank()) return null;
+        if (types == null || types.isBlank()) return Specification.unrestricted();
 
         List<String> convertedTypes = Arrays.asList(types.replace(" ", "").split(",", -1));
         return (root, query, criteriaBuilder)

@@ -4,9 +4,9 @@ import org.json.JSONException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.justice.laa.crime.equinity.historicaldata.controller.Crm5Controller;
 import uk.gov.justice.laa.crime.equinity.historicaldata.util.DateUtil;
@@ -14,6 +14,7 @@ import uk.gov.justice.laa.crime.equinity.historicaldata.util.DateUtil;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -26,11 +27,18 @@ class EquinityExceptionResponseHandlerTest {
     private static final String CLIENT_ID = "local-client-x";
     private static final String SECRET = "local-secret-x";
 
-    @MockBean
+    @MockitoBean
     Crm5Controller mockCrm5Controller;
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Test
+    void shouldSerializeHealthResponse() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
 
     @Test
     void shouldHandleConstraintViolationExceptionAsBadRequestStatus() throws Exception {

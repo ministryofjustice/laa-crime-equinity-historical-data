@@ -10,7 +10,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.justice.laa.crime.equinity.historicaldata.model.report.Crm5UpperLimitReportModel;
 import uk.gov.justice.laa.crime.equinity.historicaldata.repository.report.Crm5UpperLimitReportRepository;
 
@@ -27,7 +27,7 @@ class Crm5UpperLimitReportServiceTest {
     @InjectSoftAssertions
     private SoftAssertions softly;
 
-    @MockBean
+    @MockitoBean
     Crm5UpperLimitReportRepository mockReportRepository;
 
     @Autowired

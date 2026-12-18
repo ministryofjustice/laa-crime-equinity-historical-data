@@ -4,26 +4,13 @@ plugins {
 	id "io.sentry.jvm.gradle" version "4.10.0"
 }
 def versions = [
-		springStarter 				: '3.3.7',
-		springWeb 					: '6.1.14',
-		springSecurity 				: '6.3.8',
-		springdoc 					: '1.8.0',
-		json 						: '20240303',
-		logback 					: '1.5.6',
+		springdoc 					: '3.3.0',
+		json 						: '20260814',
 		mapStruct 					: '1.6.0.RC1',
-		openAPI 					: '2.6.0',
-		openCSV 					: '5.9',
+		openCSV 					: '5.12.0',
 		apacheCommons 				: '4.5.0-M2',
-		junit 						: '5.11.0',
-		xmlUnit 					: '2.10.0',
-		h2db 						: '2.3.232',
-		reactorTest 				: '3.6.10',
-		sentry 						: '7.13.0',
-		micrometerio 				: '1.1.3',
-		prometheus 					: '1.12.6',
-		tomcatEmbed 				: '10.1.40',
-		nettyCodec 					: '4.1.118.Final',
-		jsonSmart				    : '2.5.2'
+		sentry 						: '8.68.0',
+		jsonSmart				    : '2.6.1'
 ]
 
 
@@ -33,19 +20,15 @@ configurations {
 	}
 
     configureEach {
+		// Sentry Gradle plugin 4.10.0 also auto-installs Boot 3/Spring 6 integrations for Boot 4.
+		exclude group: 'io.sentry', module: 'sentry-spring-boot-jakarta'
+		exclude group: 'io.sentry', module: 'sentry-spring-jakarta'
 		resolutionStrategy {
 			// List below contains dependencies included as part of a bundled package
 			// with known vulnerabilities, and the version to use as a fix
 			// This will still need to be included manually under the dependencies section
 			// This will only ensure the override of the bundled version
-			force "org.springframework:spring-webmvc:$versions.springWeb"
-			force "org.springframework:spring-web:$versions.springWeb"
-			force "org.springframework.boot:spring-boot-starter-web:$versions.springStarter"
-			force "org.apache.tomcat.embed:tomcat-embed-core:$versions.tomcatEmbed"
-			force "org.springframework:spring-webflux:$versions.springWeb"
-			force "io.netty:netty-codec-http:$versions.nettyCodec"
 			force "org.apache.commons:commons-collections4:$versions.apacheCommons"
-			force "org.xmlunit:xmlunit-core:$versions.xmlUnit"
 		}
 	}
 }
@@ -64,31 +47,31 @@ dependencies {
 	implementation project(':data-api')
 
 	// Spring
-	implementation "org.springframework.boot:spring-boot-starter-data-jpa:$versions.springStarter"
-	implementation "org.springframework:spring-webmvc:$versions.springWeb"
-	implementation "org.springframework:spring-web:$versions.springWeb"
-	implementation "org.springframework.boot:spring-boot-starter-web:$versions.springStarter"
-	implementation "org.apache.tomcat.embed:tomcat-embed-core:$versions.tomcatEmbed"
+	implementation "org.springframework.boot:spring-boot-starter-data-jpa"
+	implementation "org.springframework:spring-webmvc"
+	implementation "org.springframework:spring-web"
+	implementation "org.springframework.boot:spring-boot-starter-web"
+	implementation "org.apache.tomcat.embed:tomcat-embed-core"
 
 
 	// Logs
-	implementation "ch.qos.logback:logback-core:$versions.logback"
-	implementation "ch.qos.logback:logback-classic:$versions.logback"
+	implementation "ch.qos.logback:logback-core"
+	implementation "ch.qos.logback:logback-classic"
 
 	// Security (oAuth)
-	implementation "org.springframework.security:spring-security-core:$versions.springSecurity"
-	implementation "org.springframework.security:spring-security-web:$versions.springSecurity"
-	implementation "org.springframework.security:spring-security-config:$versions.springSecurity"
-	implementation "org.springframework.security:spring-security-crypto:$versions.springSecurity"
-	implementation "org.springframework.boot:spring-boot-starter-security:$versions.springStarter"
+	implementation "org.springframework.security:spring-security-core"
+	implementation "org.springframework.security:spring-security-web"
+	implementation "org.springframework.security:spring-security-config"
+	implementation "org.springframework.security:spring-security-crypto"
+	implementation "org.springframework.boot:spring-boot-starter-security"
 
-	implementation "org.springframework:spring-webflux:$versions.springWeb"
-	implementation "io.netty:netty-codec-http:$versions.nettyCodec"
-	implementation "io.netty:netty-common:$versions.nettyCodec"
-	implementation "io.netty:netty-handler:$versions.nettyCodec"
+	implementation "org.springframework:spring-webflux"
+	implementation "io.netty:netty-codec-http"
+	implementation "io.netty:netty-common"
+	implementation "io.netty:netty-handler"
 
-	implementation "org.springframework.boot:spring-boot-starter-actuator:$versions.springStarter"
-	implementation "org.springframework.boot:spring-boot-starter-validation:$versions.springStarter"
+	implementation "org.springframework.boot:spring-boot-starter-actuator"
+	implementation "org.springframework.boot:spring-boot-starter-validation"
 
 	implementation "org.apache.commons:commons-collections4:$versions.apacheCommons"
 	implementation "com.opencsv:opencsv:$versions.openCSV"
@@ -96,17 +79,18 @@ dependencies {
 	// Sentry
 	implementation platform("io.sentry:sentry-bom:$versions.sentry")
 	implementation "io.sentry:sentry-logback:$versions.sentry"
-	implementation "io.sentry:sentry-spring-boot-starter-jakarta:$versions.sentry"
+	implementation "io.sentry:sentry-jdbc:$versions.sentry"
+	implementation "io.sentry:sentry-log4j2:$versions.sentry"
+	implementation "io.sentry:sentry-spring-boot-4-starter:$versions.sentry"
 
 	// Metrics
-	implementation "io.micrometer:micrometer-tracing-bom:$versions.micrometerio"
-	implementation "io.micrometer:micrometer-tracing-bridge-brave:$versions.micrometerio"
-	implementation "io.micrometer:micrometer-registry-prometheus:$versions.prometheus"
+	implementation "io.micrometer:micrometer-tracing-bridge-brave"
+	implementation "io.micrometer:micrometer-registry-prometheus"
 
 
 	// Annotations
 	//Enable Swagger UI
-	implementation "org.springdoc:springdoc-openapi-ui:$versions.springdoc"
+	implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:$versions.springdoc"
 	implementation 'com.microsoft.sqlserver:mssql-jdbc'
 	implementation "org.json:json:$versions.json"
 
@@ -116,18 +100,19 @@ dependencies {
 	implementation "org.mapstruct:mapstruct:$versions.mapStruct"
 	annotationProcessor "org.mapstruct:mapstruct-processor:$versions.mapStruct"
 
-	annotationProcessor "org.springframework.boot:spring-boot-configuration-processor:$versions.springStarter"
+	annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
 
 	// If using JUnit Jupiter
-	testImplementation("org.junit.jupiter:junit-jupiter:$versions.junit")
+	testImplementation("org.junit.jupiter:junit-jupiter")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-	testImplementation "org.xmlunit:xmlunit-core:$versions.xmlUnit"
-	testImplementation "org.springframework.boot:spring-boot-starter-test:$versions.springStarter"
+	testImplementation "org.xmlunit:xmlunit-core"
+	testImplementation "org.springframework.boot:spring-boot-starter-test"
+	testImplementation "org.springframework.boot:spring-boot-starter-webmvc-test"
 	testImplementation "net.minidev:json-smart:$versions.jsonSmart"
 
-	testImplementation "io.projectreactor:reactor-test:$versions.reactorTest"
-	testImplementation "com.h2database:h2:$versions.h2db"
+	testImplementation "io.projectreactor:reactor-test"
+	testImplementation "com.h2database:h2"
 }
 
 jar {

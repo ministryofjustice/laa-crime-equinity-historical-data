@@ -5,33 +5,25 @@ plugins {
 apply plugin: "maven-publish"
 
 def versions = [
-        springStarter               : '3.3.7',
-        springWeb                   : '6.1.14',
-        springData                  : '3.3.4',
-        springdoc                   : '1.8.0',
-        tomcatEmbed                 : '10.1.40',
-        jacksonFaster               : '2.17.2',
-        jacksonNullable             : '0.2.6',
+        springdoc                   : '3.3.0',
+        jacksonNullable             : '0.2.13',
         googleFirebugs              : '3.0.2'
 ]
 
 dependencies {
-    implementation "org.springframework:spring-webmvc:$versions.springWeb"
-    implementation "org.springframework:spring-web:$versions.springWeb"
-    implementation "org.springframework.boot:spring-boot-starter-web:$versions.springStarter"
-    implementation "org.apache.tomcat.embed:tomcat-embed-core:$versions.tomcatEmbed"
+    implementation "org.springframework:spring-webmvc"
+    implementation "org.springframework:spring-web"
+    implementation "org.springframework.boot:spring-boot-starter-web"
+    implementation "org.apache.tomcat.embed:tomcat-embed-core"
 
-    implementation "org.springframework:spring-webflux:$versions.springWeb"
+    implementation "org.springframework:spring-webflux"
 
-    implementation "org.springframework.data:spring-data-commons:$versions.springData"
-    implementation "org.springdoc:springdoc-openapi-ui:$versions.springdoc"
+    implementation "org.springframework.data:spring-data-commons"
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:$versions.springdoc"
 
     implementation "com.google.code.findbugs:jsr305:$versions.googleFirebugs"
-    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:$versions.jacksonFaster"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$versions.jacksonFaster"
     implementation "org.openapitools:jackson-databind-nullable:$versions.jacksonNullable"
-    implementation "org.springframework.boot:spring-boot-starter-validation:$versions.springStarter"
-    implementation "com.fasterxml.jackson.core:jackson-databind:$versions.jacksonFaster"
+    implementation "org.springframework.boot:spring-boot-starter-validation"
 }
 
 publishing {

@@ -6,7 +6,6 @@ import org.assertj.core.api.junit.jupiter.InjectSoftAssertions;
 import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.json.XML;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +17,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.justice.laa.crime.equinity.historicaldata.exception.ResourceNotFoundException;
 import uk.gov.justice.laa.crime.equinity.historicaldata.model.CrmFormModelInterface;
 import uk.gov.justice.laa.crime.equinity.historicaldata.model.crm5.Crm5DetailsModel;
@@ -26,6 +25,7 @@ import uk.gov.justice.laa.crime.equinity.historicaldata.model.data.CrmFormDetail
 import uk.gov.justice.laa.crime.equinity.historicaldata.repository.CrmFormDetailsRepository;
 import uk.gov.justice.laa.crime.equinity.historicaldata.repository.criteria.input.CrmFormDetailsCriteriaDTO;
 import uk.gov.justice.laa.crime.equinity.historicaldata.util.AppUtil;
+import uk.gov.justice.laa.crime.equinity.historicaldata.util.HistoricalXmlFixture;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -55,7 +55,7 @@ class CrmFileServiceTest {
     @InjectSoftAssertions
     private SoftAssertions softly;
 
-    @MockBean
+    @MockitoBean
     AppUtil mockAppUtil;
 
     @Autowired
@@ -93,7 +93,7 @@ class CrmFileServiceTest {
         try {
             FileInputStream fis = new FileInputStream(fileName);
             JSONObject mockedCrmFileJson = new JSONObject(IOUtils.toString(fis, StandardCharsets.UTF_8));
-            return XML.toString(mockedCrmFileJson).getBytes(StandardCharsets.UTF_8);
+            return HistoricalXmlFixture.toBytes(fileName, mockedCrmFileJson);
         } catch (JSONException e) {
             return loadMockInvalidFile(fileName);
         }
