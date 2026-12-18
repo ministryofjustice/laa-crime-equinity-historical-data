@@ -30,7 +30,7 @@ publishing {
     repositories {
         maven {
             name = "GitHubPackages"
-            url 'https://maven.pkg.github.com/ministryofjustice/laa-crime-equinity-historical-data'
+            url = 'https://maven.pkg.github.com/ministryofjustice/laa-crime-equinity-historical-data'
             credentials {
                 username = System.getenv("GITHUB_ACTOR")
                 password = System.getenv("GITHUB_TOKEN")
@@ -67,6 +67,9 @@ openApiGenerate {
 }
 
 compileJava.dependsOn 'openApiGenerate'
+tasks.withType(ProcessResources).configureEach {
+    dependsOn 'openApiGenerate'
+}
 
 clean {
     delete "$rootDir/data-api/src"

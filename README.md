@@ -28,6 +28,11 @@ git clone git@github.com:ministryofjustice/laa-crime-equinity-historical-data.gi
 cd laa-crime-equinity-historical-data
 ```
 
+For the local Java 25 spike, install JDK 25 and set `JAVA_HOME` to that JDK
+before running Gradle. The build uses a Java 25 toolchain while compiling for
+Java 17 compatibility. Automated application tests use an in-memory H2 database.
+The container image and CI configuration have not yet been migrated to Java 25.
+
 Make sure all tests are passed by running following ‘gradle’ Command
 
 ```sh
