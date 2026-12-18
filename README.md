@@ -31,7 +31,7 @@ cd laa-crime-equinity-historical-data
 For the local Java 25 spike, install JDK 25 and set `JAVA_HOME` to that JDK
 before running Gradle. The build uses a Java 25 toolchain while compiling for
 Java 17 compatibility. Automated application tests use an in-memory H2 database.
-The container image and CI configuration have not yet been migrated to Java 25.
+The local container image uses Java 25; CI has not yet been migrated.
 
 Make sure all tests are passed by running following ‘gradle’ Command
 
@@ -91,8 +91,8 @@ docker-compose up
 
 laa-crime-equinity-historical-data application will be running on http://localhost:8089
 
-The application image uses the LAA-managed Java 17 Corretto Alpine base image and runs
-as UID/GID 1001. Its moving `17-corretto-alpine` tag receives base-image security
+The application image uses the LAA-managed Java 25 Corretto Alpine base image and runs
+as UID/GID 1001. Its moving `25-corretto-alpine` tag receives base-image security
 updates on rebuild; pin a digest and maintain an update process if reproducible base
 images are required. The base image supplies `JAVA_TOOL_OPTIONS`; overriding this
 variable replaces those defaults.
