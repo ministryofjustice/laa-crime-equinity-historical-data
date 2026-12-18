@@ -79,6 +79,31 @@ including Sentry, still require validation in an authorised environment.
 The local checkpoints are `576ba87` (Spring Boot 4 security remediation) and
 `6b9e101` (historical XML test fixture corrections).
 
+### Spring Framework security patch
+
+On 18 December 2026, authenticated Snyk application scanning identified five
+high-severity Spring Framework advisories in version 7.1.0:
+`SNYK-JAVA-ORGSPRINGFRAMEWORK-24583436` and `24583437` (CVE-2026-59495),
+`24583710` and `24583711` (CVE-2026-59451), and `24583723`
+(CVE-2026-59496). All five were published by Snyk on 18 December; the affected
+7.1.x range is 7.1.0 up to, but excluding, 7.1.1.
+
+Spring Boot 4.2.1 manages Spring Framework 7.1.1 and resolves all affected
+Framework modules to that version without additional overrides. Authenticated
+Snyk scans on 18 December after the patch reported no high or critical findings
+in the three Gradle projects, or in the Linux AMD64 container's 17 Alpine
+packages and 142 Maven dependencies, including nested application JARs.
+These high-threshold scans do not establish the absence of lower-severity
+findings.
+
+The Java 25 clean build passed all 374 tests, including 27 JSON contract
+scenarios, and JaCoCo coverage verification. All inspected application and
+generated classes retained Java 17 bytecode. The Boot patch also updates
+managed transitive dependencies, including the SQL Server JDBC driver from
+13.6.2.jre11 to 13.6.3.jre11. The local runtime and TLS results below were
+obtained with the previous image and driver, not the patched image; repeat
+authorised runtime, SQL Server TLS and frontend validation before release.
+
 ### Java 25 local validation
 
 The Linux AMD64 Java 25 candidate started locally and connected to `eq_uat`
