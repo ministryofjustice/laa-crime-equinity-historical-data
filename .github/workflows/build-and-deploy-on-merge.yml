@@ -7,22 +7,22 @@ on:
       - main
   workflow_dispatch:
 env:
-  JAVA_VERSION: 17
+  JAVA_VERSION: '25'
   JAVA_DIST: temurin
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   capture-repo-info:
     uses: ./.github/workflows/_capture-repo-info.yml
 
   build:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       id-token: write
-      packages: write
     needs:
       - capture-repo-info
     env:
@@ -69,8 +69,8 @@ jobs:
 
   deploy-uat:
     permissions:
+      contents: read
       id-token: write
-      packages: write
     needs:
       - build
       - capture-repo-info

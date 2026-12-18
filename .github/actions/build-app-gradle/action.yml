@@ -3,13 +3,11 @@ description: 'This action builds application jar using Gradle'
 inputs:
   java-version:
     required: true
-    type: string
   java-dist:
     required: true
-    type: string
   working-directory:
-    required: true
-    type: string
+    required: false
+    default: '.'
 runs:
   using: 'composite'
   steps:
@@ -22,16 +20,11 @@ runs:
         distribution: ${{inputs.java-dist}}
 
     - name: Setup Gradle
-      uses: gradle/gradle-build-action@v2.12.0
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
-        build-root-directory: ${{inputs.working-directory}}
+        cache-provider: basic
 
     - name: Build and install dependencies
-      uses: gradle/gradle-build-action@v2.12.0
-      with:
-        arguments: |
-          clean
-          build
-          -Dorg.gradle.daemon=true
-          -Dorg.gradle.workers.max=2
-        build-root-directory: ${{inputs.working-directory}}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ./gradlew clean build -Dorg.gradle.daemon=true -Dorg.gradle.workers.max=2

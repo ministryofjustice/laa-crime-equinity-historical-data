@@ -28,6 +28,12 @@ git clone git@github.com:ministryofjustice/laa-crime-equinity-historical-data.gi
 cd laa-crime-equinity-historical-data
 ```
 
+Install JDK 25 and set `JAVA_HOME` to that JDK before running Gradle. The build
+uses the Gradle 9 wrapper and a Java 25 toolchain while compiling for Java 17
+compatibility. Automated application tests use an in-memory H2 database. The
+container image and proposed CI configuration use Java 25; CI changes have not
+yet been validated on GitHub Actions.
+
 Make sure all tests are passed by running following ‘gradle’ Command
 
 ```sh
@@ -73,6 +79,50 @@ including Sentry, still require validation in an authorised environment.
 The local checkpoints are `576ba87` (Spring Boot 4 security remediation) and
 `6b9e101` (historical XML test fixture corrections).
 
+### Spring Framework security patch
+
+On 18 December 2026, authenticated Snyk application scanning identified five
+high-severity Spring Framework advisories in version 7.1.0:
+`SNYK-JAVA-ORGSPRINGFRAMEWORK-24583436` and `24583437` (CVE-2026-59495),
+`24583710` and `24583711` (CVE-2026-59451), and `24583723`
+(CVE-2026-59496). All five were published by Snyk on 18 December; the affected
+7.1.x range is 7.1.0 up to, but excluding, 7.1.1.
+
+Spring Boot 4.2.1 manages Spring Framework 7.1.1 and resolves all affected
+Framework modules to that version without additional overrides. Authenticated
+Snyk scans on 18 December after the patch reported no high or critical findings
+in the three Gradle projects, or in the Linux AMD64 container's 17 Alpine
+packages and 142 Maven dependencies, including nested application JARs.
+These high-threshold scans do not establish the absence of lower-severity
+findings.
+
+The Java 25 clean build passed all 374 tests, including 27 JSON contract
+scenarios, and JaCoCo coverage verification. All inspected application and
+generated classes retained Java 17 bytecode. The Boot patch also updates
+managed transitive dependencies, including the SQL Server JDBC driver from
+13.6.2.jre11 to 13.6.3.jre11. The local runtime and TLS results below were
+obtained with the previous image and driver, not the patched image; repeat
+authorised runtime, SQL Server TLS and frontend validation before release.
+
+### Java 25 local validation
+
+The Linux AMD64 Java 25 candidate started locally and connected to `eq_uat`
+using a restricted read-only account. A focused JDBC probe using the same image
+and packaged driver passed three TLS controls: the verified trust store and
+correct hostname connected; an incorrect hostname and an empty trust store were
+each rejected. These controls do not identify the exact trust anchor or establish
+the TLS configuration of deployed environments.
+
+CRM4, CRM5, CRM7 and CRM14 retrieval and direct frontend validation passed.
+Attachment metadata and PSE message APIs passed; CRM14 Evidence: 2 and PSE
+messages displayed in the existing frontend. Authentication, Prometheus
+metrics and disabled Archive scheduling passed. The previously observed CRM5
+`fd:formdata` failure was reproduced and remains a pre-existing issue.
+Search could not be validated because the restricted `eq_uat_smoke_reader`
+account lacks SELECT permission on `CrmFormSummary`; validation is deferred to
+deployed UAT. Binary SDS downloads were excluded and also require UAT validation.
+No Java 25-specific regressions were identified in these local checks.
+
 You will need to build the artifacts for the source code, using `gradle`.
 
 ```sh
@@ -86,8 +136,8 @@ docker-compose up
 
 laa-crime-equinity-historical-data application will be running on http://localhost:8089
 
-The application image uses the LAA-managed Java 17 Corretto Alpine base image and runs
-as UID/GID 1001. Its moving `17-corretto-alpine` tag receives base-image security
+The application image uses the LAA-managed Java 25 Corretto Alpine base image and runs
+as UID/GID 1001. Its moving `25-corretto-alpine` tag receives base-image security
 updates on rebuild; pin a digest and maintain an update process if reproducible base
 images are required. The base image supplies `JAVA_TOOL_OPTIONS`; overriding this
 variable replaces those defaults.
@@ -184,9 +234,26 @@ Where:
 
 We have configured a GitHub Actions code pipelines. You can [log in](https://github.com/ministryofjustice/laa-crime-equinity-historical-data/actions) from here to access the pipeline.
 
-To make any changes, create a branch and submit the PR. Once the PR is submitted the branch checks will kick off, and on success, it will wait for approval before merged.
-Once PR is merged, image will be build and pushed automatically to AWS ECR. On success, the image will deploy automatically into UAT.
-After successful deployment to UAT, deployment to higher environments (prod and archive) start automatically, but require manual approval.
+To make changes, create a branch and submit a PR. PRs targeting `main` run the
+test, Snyk and CodeQL checks, without invoking deployment.
+
+The proposed migration workflows temporarily allow deployment only to `uat`
+from a `push` or manual dispatch on `main` in this repository. The build job
+also skips non-`main` runs, so a manual spike-branch dispatch does not push an
+image or deploy. The reusable deployment workflow rejects other environments,
+branches and event types before requesting an environment or credentials.
+Production and archive caller jobs are also disabled; their existing environment
+names and approval settings are unchanged. The post-UAT Snyk monitoring job is
+skipped while its production dependency is disabled.
+
+After separate release approval, review and deliberately update the
+`validate-deployment` guard in `_deploy-to.yml` and the disabled caller-job
+conditions in `_deploy-after-uat.yml` together. Retain the environment
+protections and review all callers before permitting any additional environment.
+These guards apply only when the proposed workflow versions are used: the current
+default branch and callers pinned to older refs retain their existing behaviour.
+The live post-UAT workflow was manually disabled when last checked; verify its
+state and the deployed workflow versions before relying on these restrictions.
 
 
 ### Open API

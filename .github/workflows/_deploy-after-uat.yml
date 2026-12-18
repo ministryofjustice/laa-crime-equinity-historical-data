@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   capture-repo-info:
@@ -20,9 +19,10 @@ jobs:
     uses: ./.github/workflows/_capture-repo-info.yml
 
   deploy-prod:
+    # Disabled pending explicit approval for higher-environment deployments.
+    if: ${{ false }}
     permissions:
       contents: read
-      packages: write
       id-token: write
     needs:
       - capture-repo-info
@@ -34,9 +34,9 @@ jobs:
     secrets: inherit
 
   deploy-archive:
+    if: ${{ false }}
     permissions:
       contents: read
-      packages: write
       id-token: write
     needs:
       - deploy-prod
@@ -50,6 +50,7 @@ jobs:
 
   snyk-monitor:
     permissions:
+      contents: read
       id-token: write
     runs-on: ubuntu-latest
     needs:
@@ -59,14 +60,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Java
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          java-version: '25'
+          distribution: temurin
+
+      - name: Set up Snyk CLI
+        uses: snyk/actions/setup@cdb760004ba9ea4d525f2e043745dfe85bb9077e
+        with:
+          snyk-version: v1.1309.1
+
       - name: Setup Snyk Monitor checks for Java app vulnerabilities
-        uses: snyk/actions/gradle@master
+        run: snyk monitor --all-sub-projects --severity-threshold=high
         continue-on-error: true # To make sure that further actions are called (e.g. SARIF upload)
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          command: monitor
-          args: --all-sub-projects --severity-threshold=high
 
       # Setup AWS ECR credentials
       - name: Setup AWS ECR credentials
@@ -92,4 +101,4 @@ jobs:
         with:
           command: monitor
           image: ${{ env.REGISTRY }}/${{ vars.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
-          args: --file=Dockerfile --severity-threshold=high
+          args: --file=Dockerfile --severity-threshold=high --app-vulns --nested-jars-depth=2
