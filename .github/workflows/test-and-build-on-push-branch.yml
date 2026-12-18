@@ -8,12 +8,11 @@ on:
       - main
   workflow_dispatch:
 env:
-  JAVA_VERSION: 17
+  JAVA_VERSION: '25'
   JAVA_DIST: temurin
 
 permissions:
   contents: read
-  packages: write
 
 
 jobs:
@@ -61,10 +60,6 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
   snyk-docker:
-    permissions:
-      contents: read # for actions/checkout to fetch code
-      security-events: write # for github/codeql-action/upload-sarif to upload SARIF results
-      actions: read # only required for a private repository by github/codeql-action/upload-sarif to get the Action run status
     runs-on: ubuntu-latest
     needs:
       - test
@@ -90,4 +85,4 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
           image: ${{ env.IMAGE_TAG }}
-          args: --file=Dockerfile --severity-threshold=high
+          args: --file=Dockerfile --severity-threshold=high --app-vulns --nested-jars-depth=2

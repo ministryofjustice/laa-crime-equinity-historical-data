@@ -9,7 +9,8 @@ inputs:
     required: true
   working-directory:
     description: "Current working directory"
-    required: true
+    required: false
+    default: '.'
 runs:
   using: 'composite'
   steps:
@@ -22,18 +23,16 @@ runs:
         distribution: ${{inputs.java-dist}}
 
     - name: Setup Gradle
-      uses: gradle/gradle-build-action@v2.12.0
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
-        build-root-directory: ${{inputs.working-directory}}
+        cache-provider: basic
 
     - name: Run Unit Tests
-      uses: gradle/gradle-build-action@v2.12.0
-      with:
-        arguments: test
-        build-root-directory: ${{inputs.working-directory}}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ./gradlew test
 
     - name: Generate Test coverage report
-      uses: gradle/gradle-build-action@v2.12.0
-      with:
-        arguments: jacocoTestCoverageVerification
-        build-root-directory: ${{inputs.working-directory}}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ./gradlew jacocoTestCoverageVerification

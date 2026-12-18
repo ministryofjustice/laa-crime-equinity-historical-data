@@ -28,10 +28,11 @@ git clone git@github.com:ministryofjustice/laa-crime-equinity-historical-data.gi
 cd laa-crime-equinity-historical-data
 ```
 
-For the local Java 25 spike, install JDK 25 and set `JAVA_HOME` to that JDK
-before running Gradle. The build uses a Java 25 toolchain while compiling for
-Java 17 compatibility. Automated application tests use an in-memory H2 database.
-The local container image uses Java 25; CI has not yet been migrated.
+Install JDK 25 and set `JAVA_HOME` to that JDK before running Gradle. The build
+uses the Gradle 9 wrapper and a Java 25 toolchain while compiling for Java 17
+compatibility. Automated application tests use an in-memory H2 database. The
+container image and proposed CI configuration use Java 25; CI changes have not
+yet been validated on GitHub Actions.
 
 Make sure all tests are passed by running following ‘gradle’ Command
 
@@ -77,6 +78,25 @@ including Sentry, still require validation in an authorised environment.
 
 The local checkpoints are `576ba87` (Spring Boot 4 security remediation) and
 `6b9e101` (historical XML test fixture corrections).
+
+### Java 25 local validation
+
+The Linux AMD64 Java 25 candidate started locally and connected to `eq_uat`
+using a restricted read-only account. A focused JDBC probe using the same image
+and packaged driver passed three TLS controls: the verified trust store and
+correct hostname connected; an incorrect hostname and an empty trust store were
+each rejected. These controls do not identify the exact trust anchor or establish
+the TLS configuration of deployed environments.
+
+CRM4, CRM5, CRM7 and CRM14 retrieval and direct frontend validation passed.
+Attachment metadata and PSE message APIs passed; CRM14 Evidence: 2 and PSE
+messages displayed in the existing frontend. Authentication, Prometheus
+metrics and disabled Archive scheduling passed. The previously observed CRM5
+`fd:formdata` failure was reproduced and remains a pre-existing issue.
+Search could not be validated because the restricted `eq_uat_smoke_reader`
+account lacks SELECT permission on `CrmFormSummary`; validation is deferred to
+deployed UAT. Binary SDS downloads were excluded and also require UAT validation.
+No Java 25-specific regressions were identified in these local checks.
 
 You will need to build the artifacts for the source code, using `gradle`.
 
@@ -189,9 +209,26 @@ Where:
 
 We have configured a GitHub Actions code pipelines. You can [log in](https://github.com/ministryofjustice/laa-crime-equinity-historical-data/actions) from here to access the pipeline.
 
-To make any changes, create a branch and submit the PR. Once the PR is submitted the branch checks will kick off, and on success, it will wait for approval before merged.
-Once PR is merged, image will be build and pushed automatically to AWS ECR. On success, the image will deploy automatically into UAT.
-After successful deployment to UAT, deployment to higher environments (prod and archive) start automatically, but require manual approval.
+To make changes, create a branch and submit a PR. PRs targeting `main` run the
+test, Snyk and CodeQL checks, without invoking deployment.
+
+The proposed migration workflows temporarily allow deployment only to `uat`
+from a `push` or manual dispatch on `main` in this repository. The build job
+also skips non-`main` runs, so a manual spike-branch dispatch does not push an
+image or deploy. The reusable deployment workflow rejects other environments,
+branches and event types before requesting an environment or credentials.
+Production and archive caller jobs are also disabled; their existing environment
+names and approval settings are unchanged. The post-UAT Snyk monitoring job is
+skipped while its production dependency is disabled.
+
+After separate release approval, review and deliberately update the
+`validate-deployment` guard in `_deploy-to.yml` and the disabled caller-job
+conditions in `_deploy-after-uat.yml` together. Retain the environment
+protections and review all callers before permitting any additional environment.
+These guards apply only when the proposed workflow versions are used: the current
+default branch and callers pinned to older refs retain their existing behaviour.
+The live post-UAT workflow was manually disabled when last checked; verify its
+state and the deployed workflow versions before relying on these restrictions.
 
 
 ### Open API

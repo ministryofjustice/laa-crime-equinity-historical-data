@@ -28,8 +28,38 @@ on:
         required: true
 
 jobs:
-  deploy:
+  validate-deployment:
     runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Validate temporary deployment restrictions
+        shell: bash
+        env:
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_REF: ${{ github.ref }}
+          CALLER_EVENT: ${{ github.event_name }}
+        run: |
+          if [[ "$TARGET_ENVIRONMENT" != "uat" ||
+                "$CALLER_REPOSITORY" != "ministryofjustice/laa-crime-equinity-historical-data" ||
+                "$CALLER_REF" != "refs/heads/main" ]]; then
+            echo "::error::Deployment is blocked by the temporary migration restrictions."
+            exit 1
+          fi
+          case "$CALLER_EVENT" in
+            push|workflow_dispatch) ;;
+            *)
+              echo "::error::Deployment is blocked by the temporary migration restrictions."
+              exit 1
+              ;;
+          esac
+
+  deploy:
+    needs: validate-deployment
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     environment: ${{ inputs.environment }}
 
     steps:
